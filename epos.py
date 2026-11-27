@@ -71,7 +71,9 @@ def login(page):
         elif visible(page, "#KmsiDescription"):  # "Stay signed in?"
             page.locator("#idSIButton9").click()
         time.sleep(1.5)  # let each screen settle before acting on the next
-    raise RuntimeError("login did not complete")
+    shot = os.path.join(os.environ.get("DATA_DIR", "."), "login_failed.png")
+    page.screenshot(path=shot)  # what the login page looked like (docker cp it out to look)
+    raise RuntimeError(f"login did not complete (stuck on {page.url.split('?')[0]}, screenshot: {shot})")
 
 
 def pick(page, selector, pattern, what):

@@ -195,7 +195,7 @@ def call(fn, *args):
     if not box["done"].wait(150):
         abort(504)
     if "error" in box:
-        abort(502, box["error"])
+        abort(Response(json.dumps({"error": box["error"]}), 502, mimetype="application/json"))
     return box["result"]
 
 
@@ -241,6 +241,7 @@ def worker():
                 try:
                     box["result"] = with_session(fn, *args)
                 except Exception as e:
+                    print(f"job error: {e}", flush=True)
                     box["error"] = str(e).splitlines()[0][:150]
                 box["done"].set()
             rows = q("select * from requests where status='waiting' order by day, id")
@@ -373,7 +374,12 @@ async function get(params) {
   busy++; $("bar").hidden = false;
   try {
     const r = await fetch("/options?" + new URLSearchParams(params));
-    if (!r.ok) throw new Error(await r.text());
+    if (!r.ok) {
+      const t = await r.text();
+      let msg = t.slice(0, 100);
+      try { msg = JSON.parse(t).error; } catch (e) {}  // the server sends {"error": "..."} for EPOS problems
+      throw new Error(msg);
+    }
     return await r.json();
   } finally { if (!--busy) $("bar").hidden = true; ready(); }
 }
