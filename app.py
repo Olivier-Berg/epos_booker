@@ -216,6 +216,7 @@ def worker():
                 st["browser"] = pw.chromium.launch()
                 st["page"] = st["browser"].new_page()
                 st["page"].set_default_timeout(5000)
+                st["page"].set_default_navigation_timeout(30000)  # a slow first load must not look like "not open"
                 epos.login(st["page"])
             except Exception:
                 close()
