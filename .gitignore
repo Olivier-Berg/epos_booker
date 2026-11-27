@@ -1,0 +1,10 @@
+# secrets: password, authenticator secret, UI password
+.env
+
+# runtime data: request database and screenshots (can show other people's names)
+data/
+*.png
+
+.venv/
+__pycache__/
+.mypy_cache/
