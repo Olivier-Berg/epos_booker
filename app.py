@@ -300,7 +300,7 @@ table{width:100%;border-collapse:collapse;margin-top:1rem}td,th{text-align:left;
 <details><summary>Dietary requirements</summary><div id="dietary"></div></details>
 <fieldset id="guestbox"><legend>Guests (booked right after your own meal)</legend><div id="guests"></div>
 <button type="button" id="addGuest">+ Add guest</button> <small id="guestnote"></small></fieldset>
-<input type="hidden" id="start_at" name="start_at">
+<label>Opens (London time, from EPOS but often wrong: edit it if needed) <input type="datetime-local" id="start_at" name="start_at"></label>
 <label class="chk"><input type="checkbox" name="dry" value="1"> Test run (go through the steps, don't book)</label>
 <progress id="bar" hidden></progress>
 <small id="note"></small>
