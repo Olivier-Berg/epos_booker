@@ -64,6 +64,10 @@ def login(page):
             page.locator("input[name=passwd]").press_sequentially(os.environ["EPOS_PASSWORD"], delay=30)
             page.locator("input[type=submit]:visible").click()
             done.add("pw")
+        elif visible(page, "#tilesHolder") and "tile" not in done:  # "Pick an account": remembered session, click our tile
+            tile = page.locator("#tilesHolder").get_by_text(re.compile(re.escape(os.environ["EPOS_USER"]), re.I))
+            (tile.first if tile.count() else page.locator("#tilesHolder [role=button]").first).click()
+            done.update(("tile", "user"))  # the tile replaces the username screen
         elif visible(page, "[data-value=PhoneAppOTP]"):
             page.locator("[data-value=PhoneAppOTP]").click()
         elif visible(page, "#signInAnotherWay") and "otc" not in done:
@@ -139,7 +143,9 @@ def parse_opens(info, today=None):
     """'... opens on Mon, 30 Nov at 9am ...' -> 'YYYY-MM-DDTHH:MM', or None if the text isn't in that shape.
     The year is not on the page: take the one that puts the date closest to today."""
     now = today or datetime.datetime.now()
-    for line in info:
+    group = os.environ.get("EPOS_GROUP", "")  # e.g. JCR: the page lists opening times for several groups
+    mine = [l for l in info if group and re.search(rf"\b{re.escape(group)}\b", l, re.I)]
+    for line in mine or info:
         m = re.search(r"opens on\s+(?:[A-Za-z]+,?\s*)?(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s+at\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)",
                       line, re.I)
         if not m:

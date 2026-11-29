@@ -246,7 +246,8 @@ def worker():
                     box["error"] = str(e).splitlines()[0][:150]
                 box["done"].set()
             rows = q("select * from requests where status='waiting' order by day, id")
-            active = [r for r in rows if not start_of(r) or now() >= start_of(r) - WARM]
+            n = now()  # no start time: only active in the default window, else it polls (and re-logs in) all night
+            active = [r for r in rows if (FAST_WINDOW[0] <= n.time() < FAST_WINDOW[1] if not start_of(r) else n >= start_of(r) - WARM)]
             for r in active:
                 with_session(handle, r)
             if not active and time.time() - st["used"] > IDLE_CLOSE:
